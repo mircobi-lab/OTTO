@@ -26,6 +26,8 @@ void OttoProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     chorus.setRate (0.6f); chorus.setDepth (0.3f); chorus.setCentreDelay (9.f); chorus.setFeedback (0.1f);
     reverb.setSampleRate (sampleRate);
     reverb.reset();
+    limiter.prepare (sampleRate);
+    setLatencySamples (limiter.latency());
 }
 
 bool OttoProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -42,7 +44,7 @@ void OttoProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
     keyboardState.processNextMidiBuffer (midi, 0, n, true);
     const auto patch = cache.read();
     engine.setPatch (patch);
-    if (panicRequested.exchange (false)) { engine.panic(); reverb.reset(); chorus.reset(); }
+    if (panicRequested.exchange (false)) { engine.panic(); reverb.reset(); chorus.reset(); limiter.reset(); }
 
     int done = 0;
     auto renderTo = [&] (int until)
@@ -83,6 +85,8 @@ void OttoProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBu
     rp.wetLevel = patch.reverb * 0.45f; rp.dryLevel = 1.f - patch.reverb * 0.25f;
     reverb.setParameters (rp);
     if (patch.reverb > 0.001f) reverb.processStereo (buffer.getWritePointer (0), buffer.getWritePointer (1), n);
+    limiter.process (buffer.getWritePointer (0), buffer.getWritePointer (1), n);
+    limiterGain = limiter.reduction();
 }
 
 void OttoProcessor::handleAsyncUpdate()

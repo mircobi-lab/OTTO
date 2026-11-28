@@ -196,7 +196,7 @@ void Engine::render (float* out, int numSamples)
     static const double pmsSemis[8] = { 0, 0.05, 0.1, 0.2, 0.35, 0.6, 1.2, 4.0 };
     static const double amsDb[4] = { 0, 4, 10, 20 };
     const double fbScale = patch.feedback <= 0 ? 0.0 : 0.5 * std::pow (2.0, patch.feedback - 7);
-    const float carrierGain = (float) (0.35 / std::sqrt ((double) std::max (1, alg.numCarriers)));
+    const float carrierGain = (float) (0.16 / std::sqrt ((double) std::max (1, alg.numCarriers)));
     const double dt = sub / sr;
 
     for (int start = 0; start < numSamples; start += sub)

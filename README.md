@@ -2,7 +2,7 @@
 
 Synth FM a 8 operatori in stile MBStudio91, per Mac, Windows e Linux (VST3, AU su Mac, app autonoma).
 
-Il motore è scritto da zero: 8 operatori, 16 voci, 48 algoritmi, inviluppo a 4 rate e 4 livelli per operatore, pitch EG, LFO con sei forme d'onda, chorus e riverbero stereo. L'idea degli otto operatori viene dai synth FM di nuova generazione, ma suoni, algoritmi 33-48 e pannello sono originali.
+Il motore è scritto da zero: 8 operatori, 16 voci, 48 algoritmi, inviluppo a 4 rate e 4 livelli per operatore, pitch EG, LFO con sei forme d'onda, chorus e riverbero stereo. In uscita c'è un limitatore con anticipo di 1,5 ms che tiene il picco a -1 dBFS anche con 16 note suonate forte: interviene solo sugli accordi pieni e non taglia l'onda. L'idea degli otto operatori viene dai synth FM di nuova generazione, ma suoni, algoritmi 33-48 e pannello sono originali.
 
 ## Scaricare
 
@@ -31,6 +31,10 @@ xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/OTTO.vst3 ~/Library
 - **INVILUPPO**: rate e livelli dell'operatore scelto, col disegno della curva.
 - **COMUNI, LFO, PITCH EG, EFFETTI**: algoritmo, feedback, trasposizione, vibrato e tremolo, inviluppo dell'intonazione, chorus, riverbero e volume.
 - **PANIC** spegne subito tutte le note.
+
+## Icona
+
+L'icona delle app la genera `Assets/brand/make_icon.py` (Python con Pillow) a partire dal marchio e dai font del kit MBStudioUI.
 
 ## Algoritmi
 

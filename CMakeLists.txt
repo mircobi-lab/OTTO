@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.22)
 
 # MBStudio91 OTTO - synth FM a 8 operatori e 48 algoritmi, motore scritto da zero.
-project(OTTO VERSION 0.1.0 LANGUAGES C CXX)
+project(OTTO VERSION 0.1.1 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -58,7 +58,8 @@ juce_add_plugin(OTTO
     COPY_PLUGIN_AFTER_BUILD FALSE
     VST3_CATEGORIES Instrument Synth
     AU_MAIN_TYPE kAudioUnitType_MusicDevice
-    HARDENED_RUNTIME_ENABLED TRUE)
+    HARDENED_RUNTIME_ENABLED TRUE
+    ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/Assets/brand/otto_icon.png")
 
 include(MBStudioUI/MBStudioUI.cmake)
 mbstudio_ui_add(OTTO)

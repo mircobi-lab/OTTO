@@ -42,6 +42,31 @@ int main (int argc, char** argv)
         for (int i = proc.numFactory(); i < proc.getNumPrograms(); ++i) std::printf ("  %s\n", proc.getProgramName (i).toRawUTF8());
         return 0;
     }
+    if (argc > 1 && juce::String (argv[1]) == "--picco")   // accordo di 16 note su ogni preset: picco d'uscita in dBFS
+    {
+        juce::AudioBuffer<float> b (2, block);
+        for (int pr = 0; pr < proc.numFactory(); ++pr)
+        {
+          for (int notes : { 1, 16 })
+          {
+            proc.setCurrentProgram (pr);
+            proc.requestPanic();
+            juce::MidiBuffer m;
+            for (int k = 0; k < notes; ++k) m.addEvent (juce::MidiMessage::noteOn (1, 36 + k * 3, (juce::uint8) 127), k * 8);
+            float pk = 0, gr = 1;
+            for (int i = 0; i < (int) (2.0 * sr / block); ++i)
+            {
+                proc.processBlock (b, m); m.clear();
+                pk = juce::jmax (pk, b.getMagnitude (0, 0, block), b.getMagnitude (1, 0, block));
+                gr = juce::jmin (gr, proc.limiterGain.load());
+            }
+            juce::MidiBuffer off; off.addEvent (juce::MidiMessage::allNotesOff (1), 0); proc.processBlock (b, off);
+            std::printf ("%-18s %2d note  picco %+6.1f dBFS  limitatore %5.1f dB\n", proc.getProgramName (pr).toRawUTF8(), notes,
+                         juce::Decibels::gainToDecibels (pk), juce::Decibels::gainToDecibels (gr));
+          }
+        }
+        return 0;
+    }
     proc.setCurrentProgram (argc > 2 ? std::atoi (argv[2]) : 0);
     juce::AudioBuffer<float> buf (2, block);
     juce::MidiBuffer midi;

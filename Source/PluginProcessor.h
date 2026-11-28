@@ -5,6 +5,7 @@
 #include <juce_dsp/juce_dsp.h>
 #include "Engine.h"
 #include "Params.h"
+#include "Limiter.h"
 
 class OttoProcessor : public juce::AudioProcessor, private juce::AsyncUpdater
 {
@@ -41,6 +42,7 @@ public:
     juce::AudioProcessorValueTreeState params;
     juce::MidiKeyboardState keyboardState;
     std::atomic<int> voicesPlaying { 0 };
+    std::atomic<float> limiterGain { 1.f };     // 1 = il limitatore non interviene
 
 private:
     void handleAsyncUpdate() override;
@@ -50,6 +52,7 @@ private:
     otto::Engine engine;
     juce::dsp::Chorus<float> chorus;
     juce::Reverb reverb;
+    otto::Limiter limiter;
     std::vector<float> mono;
     std::vector<otto::Patch> programs;
     int numFactoryPresets = 0;
