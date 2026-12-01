@@ -3,6 +3,7 @@
 #include "PluginProcessor.h"
 #include "MBStudioLookAndFeel.h"
 
+#include "MBStudioAccess.h"
 // Manopola con etichetta stampata e collegamento al parametro
 struct OttoKnob
 {
@@ -12,7 +13,7 @@ struct OttoKnob
     void bind (juce::AudioProcessorValueTreeState& s, const juce::String& id)
     {
         attach.reset();
-        attach = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (s, id, slider);
+        attach = mbstudio::ui::attach<juce::AudioProcessorValueTreeState::SliderAttachment> (s, id, slider);
     }
 };
 

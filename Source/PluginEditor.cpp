@@ -1,6 +1,7 @@
 #include "PluginEditor.h"
 #include "AlgorithmChart.h"
 
+#include "MBStudioAccess.h"
 namespace ui = mbstudio::ui;
 namespace C = mbstudio::ui::colours;
 
@@ -55,7 +56,7 @@ OttoEditor::OttoEditor (OttoProcessor& p)
 
     lfoWave.addItemList ({ "TRI", "SAW DN", "SAW UP", "SQUARE", "SINE", "S&H" }, 1);
     addAndMakeVisible (lfoWave);
-    lfoWaveAttach = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (s, "lfow", lfoWave);
+    lfoWaveAttach = mbstudio::ui::attach<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (s, "lfow", lfoWave);
 
     for (int n = 1; n <= otto::numOps; ++n)
     {
@@ -69,12 +70,12 @@ OttoEditor::OttoEditor (OttoProcessor& p)
         auto* on = opOn.add (new juce::TextButton ("ON"));
         on->setClickingTogglesState (true);
         addAndMakeVisible (on);
-        opOnAttach.add (new juce::AudioProcessorValueTreeState::ButtonAttachment (s, otto::opId (n, "on"), *on));
+        opOnAttach.add (mbstudio::ui::attach<juce::AudioProcessorValueTreeState::ButtonAttachment> (s, otto::opId (n, "on"), *on).release());
 
         auto* lv = opLevel.add (new juce::Slider (juce::Slider::LinearVertical, juce::Slider::TextBoxBelow));
         lv->setTextBoxStyle (juce::Slider::TextBoxBelow, false, 40, 16);
         addAndMakeVisible (lv);
-        opLevelAttach.add (new juce::AudioProcessorValueTreeState::SliderAttachment (s, otto::opId (n, "lvl"), *lv));
+        opLevelAttach.add (mbstudio::ui::attach<juce::AudioProcessorValueTreeState::SliderAttachment> (s, otto::opId (n, "lvl"), *lv).release());
     }
 
     for (int k = 0; k < 7; ++k) { auto* kn = opKnobs.add (new OttoKnob()); setupKnob (*kn, opKnobNames[k]); }
@@ -101,6 +102,10 @@ OttoEditor::OttoEditor (OttoProcessor& p)
     refreshPresetBox();
     setSize (W, H);
     startTimerHz (20);
+
+    // regole Apple: VoiceOver e Tab su tutti i controlli, menu standard nell'app Standalone del Mac
+    mbstudio::ui::makeAccessible (*this);
+    mbstudio::ui::installStandaloneMenu ("https://github.com/mircobi-lab/OTTO#readme");
 }
 
 OttoEditor::~OttoEditor()
@@ -131,9 +136,9 @@ void OttoEditor::selectOperator (int n)
     for (int k = 0; k < 7; ++k) opKnobs[k]->bind (s, otto::opId (n, opKnobIds[k]));
     for (int k = 0; k < 8; ++k) egKnobs[k]->bind (s, otto::opId (n, egIds[k]));
     fixedAttach.reset();
-    fixedAttach = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (s, otto::opId (n, "fix"), fixedButton);
+    fixedAttach = mbstudio::ui::attach<juce::AudioProcessorValueTreeState::ButtonAttachment> (s, otto::opId (n, "fix"), fixedButton);
     waveAttach.reset();
-    waveAttach = std::make_unique<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (s, otto::opId (n, "wave"), waveBox);
+    waveAttach = mbstudio::ui::attach<juce::AudioProcessorValueTreeState::ComboBoxAttachment> (s, otto::opId (n, "wave"), waveBox);
     dirty = true;
     repaint();
 }
