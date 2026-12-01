@@ -88,6 +88,7 @@ OttoEditor::OttoEditor (OttoProcessor& p)
     addAndMakeVisible (waveBox);
 
     keyboard.setKeyWidth (16.f);
+    keyboard.setScrollButtonWidth (22);   // frecce delle ottave cliccabili: almeno 20 pt (regole Apple)
     keyboard.setLowestVisibleKey (24);
     addAndMakeVisible (keyboard);
 
