@@ -2,6 +2,7 @@
 #include "AlgorithmChart.h"
 
 #include "MBStudioAccess.h"
+#include "MBStudioLookAndFeel.h"
 namespace ui = mbstudio::ui;
 namespace C = mbstudio::ui::colours;
 
@@ -168,7 +169,7 @@ void OttoEditor::chooseBank()
         const auto f = fc.getResult();
         if (! f.existsAsFile()) return;
         const auto err = proc.loadDx7Bank (f);
-        bankMessage = err.isEmpty() ? f.getFileNameWithoutExtension().toUpperCase() : err;
+        bankMessage = err.isEmpty() ? mbstudio::ui::upper (f.getFileNameWithoutExtension()) : err;
         refreshPresetBox();
         repaint();
     });
